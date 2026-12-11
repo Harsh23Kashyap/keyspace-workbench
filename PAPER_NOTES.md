@@ -1,0 +1,11 @@
+# Eddie Kohler — Masstree reading and preflight
+
+Mao, Kohler and Morris, *Cache Craftiness for Fast Multicore Key-Value Storage*, EuroSys2012. Official PDF https://read.seas.harvard.edu/~kohler/pubs/mao12cache.pdf . Full14pages/916layoutlines read in six nontruncated ranges, including references, tables, algorithm pseudocode and captions. First1–450attempt was truncated and replaced. Figure plots were not digitized. This is a methodological foundation, not a claim to be the lab's latest paper.
+
+Masstree combines layered8-bytekey-slice B+trees with optimistic reads, local writer locks and reclamation epochs. Binary key lengths distinguish zero-padded short slices. Shared prefixes trade additional layers against repeated full-key comparisons. The range API starts at an inclusive lower key and returns a count-limited lexicographic sequence; the paper explicitly says scans are not atomic with concurrent inserts/updates. Do not treat scan consistency as a bug without specifying the intended contract. The paper's x86hardware/network/logging performance numbers are historical and cannot be reproduced on this laptop by a microbenchmark.
+
+Official upstream kohler/masstree-beta pinned11198427a1170654ca646dd20d96c8f349bca2bd. FullREADME andLICENSE read. License is MIT-like with retained attribution and a no-publicity-without-permission clause; do not imply endorsement. No upstream code is yet redistributed in this project. No experimental results exist yet.
+
+Nativearm64preflight: bootstrap fails because aclocal is absent. Direct autoconf+autoheader (all required macros in configure.ac) succeeds, as does configure. makeunit-mt fails on unguarded x86 assembly constraints/instructions plus stale epoch declarations in unit-mt.cc. Logs retained privately. No benchmark outcome or native execution claim.
+
+An isolated same-pin x86_64checkout is being built with Apple's compiler under existing Rosetta support. This is a separate preflight, not a native-armperformanceexperiment. If usable, a bounded binary-key/ordered-scan correctness and workload-layout extension may be selected after API/source reading. No protocol or experiment is frozen yet. Do not improvise performance claims from build success.
