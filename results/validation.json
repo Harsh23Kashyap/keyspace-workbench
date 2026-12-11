@@ -1,0 +1,9 @@
+{
+  "state": "pass",
+  "tree_results_sha256": "81f3886ba80b340dc5362bf1bf698846f0d465ba20cac2cf807b19466091b9f7",
+  "analysis_sha256": "f5f2ecbf31e1380f213ab9ddd08d18212721fb77cbc3cd12636320753ef7f857",
+  "primary_exact": true,
+  "point_lookups_checked": 115600,
+  "scan_rows_checked": 113500,
+  "prefix_queries_checked": 1360
+}
