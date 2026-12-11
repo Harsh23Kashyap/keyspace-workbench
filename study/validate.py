@@ -1,8 +1,9 @@
 """Independent byte-codec oracle and complete real-tree output checks."""
-import hashlib,json
+import hashlib,json,sys
 from itertools import product
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];path=ROOT/'results/tree-results.json';data=json.loads(path.read_text());target=ROOT/'results/analysis.json';assert not target.exists(),'Keep first analysis'
+ROOT=Path(__file__).resolve().parents[1];path=ROOT/'results/tree-results.json';data=json.loads(path.read_text());target=ROOT/'results/analysis.json';checking='--check' in sys.argv
+assert checking or not target.exists(),'Keep first analysis; use --check to verify saved results'
 alphabet=[0,1,47,255];words=[b''];words.extend(bytes(value) for length in [1,2,3] for value in product(alphabet,repeat=length));words.sort();pairs=sorted(product(words,words))
 assert data['words']==[x.hex() for x in words] and data['tuples']==[[a.hex(),b.hex()] for a,b in pairs]
 def encode_component(word,codec):
@@ -41,7 +42,11 @@ for length in (0,8,32,64):
  escaped=next(r for r in rows if r['codec']=='escape' and r['common_prefix_bytes']==length);hexed=next(r for r in rows if r['codec']=='hex' and r['common_prefix_bytes']==length)
  comparison.append({'common_prefix_bytes':length,'escape_key_bytes':escaped['submitted_key_bytes'],'hex_key_bytes':hexed['submitted_key_bytes'],'escape_minus_hex_bytes':escaped['submitted_key_bytes']-hexed['submitted_key_bytes'],'fraction_key_bytes_saved':1-escaped['submitted_key_bytes']/hexed['submitted_key_bytes']})
 result={'scope':'Deterministic authored tuple census; encoded payload bytes only; no time/memory claims','tree_results_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'primary_strong_codecs_exact_on_all_four_layouts':primary,'all_native_outputs_match_encoded_byte_oracle':True,'point_lookups_checked':checked_gets,'scan_rows_checked':checked_scans,'prefix_queries_checked':checked_queries,'runs':rows,'size_comparison':comparison}
-target.write_text(json.dumps(result,separators=(',',':'))+'\n');(ROOT/'results/validation.json').write_text(json.dumps({'state':'pass','tree_results_sha256':result['tree_results_sha256'],'analysis_sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'primary_exact':primary,'point_lookups_checked':checked_gets,'scan_rows_checked':checked_scans,'prefix_queries_checked':checked_queries},indent=2)+'\n')
+if checking:
+ assert json.loads(target.read_text())==result
+ saved=json.loads((ROOT/'results/validation.json').read_text());assert saved['tree_results_sha256']==result['tree_results_sha256'] and saved['analysis_sha256']==hashlib.sha256(target.read_bytes()).hexdigest()
+else:
+ target.write_text(json.dumps(result,separators=(',',':'))+'\n');(ROOT/'results/validation.json').write_text(json.dumps({'state':'pass','tree_results_sha256':result['tree_results_sha256'],'analysis_sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'primary_exact':primary,'point_lookups_checked':checked_gets,'scan_rows_checked':checked_scans,'prefix_queries_checked':checked_queries},indent=2)+'\n')
 print(json.dumps({k:v for k,v in result.items() if k!='runs'},indent=2));print('Per-codec no-prefix:')
 for row in rows:
  if row['common_prefix_bytes']==0:print({k:v for k,v in row.items() if k!='queries'})
