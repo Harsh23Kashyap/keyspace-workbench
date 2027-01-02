@@ -3,3 +3,5 @@
 body:has(#loading:not([hidden])) footer {
   display: none;
 }
+
+#loading { min-block-size: 12rem; }
